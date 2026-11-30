@@ -493,8 +493,13 @@ ${jobDescription}
         if (error?.code === 'ENOENT') {
           throw new ServiceUnavailableException('The LaTeX compiler is unavailable. Install Tectonic or set TECTONIC_BIN.');
         }
-        this.logger.warn(`LaTeX compilation failed: ${error?.message ?? 'compiler error'}`);
-        throw new BadRequestException('The LaTeX source could not be compiled. Ask the AI to revise the document and try again.');
+        const compilerOutput = [error?.stderr, error?.stdout]
+          .filter((output) => typeof output === 'string' && output.trim())
+          .join('\n')
+          .trim();
+        const diagnostic = (compilerOutput || error?.message || 'Unknown compiler error').slice(-1200);
+        this.logger.warn(`LaTeX compilation failed: ${diagnostic}`);
+        throw new BadRequestException(`LaTeX compilation failed: ${diagnostic}`);
       }
       return await readFile(outputPath);
     } finally {

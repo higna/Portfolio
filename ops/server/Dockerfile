@@ -30,6 +30,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -f /tmp/tectonic.tar.gz \
     && apt-get purge -y --auto-remove curl \
     && rm -rf /var/lib/apt/lists/*
+# Fetch the default bundle and common CV packages during the image build so
+# production PDF requests do not depend on a first-run bundle download.
+COPY ops/server/tectonic-warmup.tex /tmp/tectonic-warmup.tex
+RUN tectonic --untrusted --outdir /tmp /tmp/tectonic-warmup.tex \
+    && rm -f /tmp/tectonic-warmup.tex /tmp/tectonic-warmup.pdf
 ENV PYTHON_BIN=/opt/worker-venv/bin/python
 COPY --from=worker /usr/local /usr/local
 COPY --from=worker /opt/worker-venv /opt/worker-venv

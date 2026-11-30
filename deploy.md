@@ -15,7 +15,7 @@ Create or update a Render **Web Service** connected to `higna/Portfolio`:
 | Docker command | Leave blank to use the Dockerfile `CMD` |
 | Health check path | `/health/live` |
 
-Use Docker on Render so the service has Python and the packages in `apps/server/worker/requirements.txt` available at runtime. The image sets `PYTHON_BIN` to that installed environment. It also includes the native libraries required by OpenCV and pyzbar. The Dockerfile's start command runs pending TypeORM migrations before starting Nest. Render provides `PORT`; the server listens on that port and binds to `0.0.0.0` (Render's default is `10000`).
+Use Docker on Render so the service has Python and the packages in `apps/server/worker/requirements.txt` available at runtime. The image sets `PYTHON_BIN` to that installed environment. It also includes the native libraries required by OpenCV and pyzbar, and warms Tectonic's default bundle and CV package cache during the image build for PDF compilation. The Dockerfile's start command runs pending TypeORM migrations before starting Nest. Render provides `PORT`; the server listens on that port and binds to `0.0.0.0` (Render's default is `10000`).
 
 Set the server variables in the Render service's **Environment** page. Import the ignored `.env.production.server` with **Add from .env**, then replace the Redis placeholder with the Render Key Value internal URL. The separate `.env.production.client` contains only `VITE_*` values for Vercel.
 

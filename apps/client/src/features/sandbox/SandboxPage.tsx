@@ -659,13 +659,13 @@ export default function SandboxPage() {
           {processedRows.length ? (
             <>
               <div className="max-h-[65vh] overflow-auto">
-                <table className="table table-zebra table-sm min-w-max">
+                <table className="table table-zebra table-sm min-w-max table-auto">
                   <thead className="sticky top-0 z-10 bg-base-200 text-base-content/70">
-                    <tr>{visibleColumns.map((column) => <th key={column} className="whitespace-nowrap">{renames[column] || column}</th>)}</tr>
+                    <tr>{visibleColumns.map((column) => <th key={column} className="max-w-64 whitespace-normal break-words">{renames[column] || column}</th>)}</tr>
                   </thead>
                   <tbody>
                     {previewRows.map((row, rowIndex) => (
-                      <tr key={rowIndex}>{visibleColumns.map((column) => <td key={column} className="max-w-64 whitespace-nowrap">{row[renames[column] || column] || <span className="italic text-base-content/30">Empty</span>}</td>)}</tr>
+                      <tr key={rowIndex}>{visibleColumns.map((column) => <td key={column} className="max-w-64 whitespace-normal break-words">{row[renames[column] || column] || <span className="italic text-base-content/30">Empty</span>}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>

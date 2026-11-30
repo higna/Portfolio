@@ -75,8 +75,13 @@ function downloadLatex(content: string, template: CvTemplate, kind: DocumentKind
   URL.revokeObjectURL(url);
 }
 
-function errorMessage(error: unknown) {
-  const message = (error as { response?: { data?: { message?: string | string[] } } }).response?.data?.message;
+async function errorMessage(error: unknown) {
+  const responseData = (error as { response?: { data?: unknown } }).response?.data;
+  let payload = responseData as { message?: string | string[] } | undefined;
+  if (typeof Blob !== 'undefined' && responseData instanceof Blob) {
+    try { payload = JSON.parse(await responseData.text()) as { message?: string | string[] }; } catch { /* Keep the generic network error below. */ }
+  }
+  const message = payload?.message;
   if (Array.isArray(message)) return message.join(', ');
   return typeof message === 'string' ? message : error instanceof Error ? error.message : 'The request failed. Please try again.';
 }
@@ -122,7 +127,7 @@ export default function AdminCvTailor() {
         objectUrl = URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
         if (!cancelled) setPdfUrl(objectUrl);
       })
-      .catch((error) => { if (!cancelled) toast.error(`Could not compile the LaTeX PDF: ${errorMessage(error)}`); })
+      .catch(async (error) => { if (!cancelled) toast.error(`Could not compile the LaTeX PDF: ${await errorMessage(error)}`); })
       .finally(() => { if (!cancelled) setCompilingPdf(false); });
     return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [savedId, pdfVersion]);
