@@ -167,15 +167,15 @@ export default function AdminCvTailor() {
       setContent(generated.trim());
       setRevisionMessages([]);
       try { await persist(generated.trim(), null, documentKind); toast.success('Generated and saved'); }
-      catch (error) { toast.error(`Generated, but could not save: ${errorMessage(error)}`); }
-    } catch (error) { toast.error(errorMessage(error)); }
+      catch (error) { toast.error(`Generated, but could not save: ${await errorMessage(error)}`); }
+    } catch (error) { toast.error(await errorMessage(error)); }
     finally { setGenerating(null); }
   };
   const saveChanges = async () => {
     if (!preview.trim() || !jobDescription.trim()) { toast.error('Add a role or job description before saving'); return; }
     setSaving(true);
     try { await persist(preview, savedId); toast.success('Document saved'); }
-    catch (error) { toast.error(errorMessage(error)); }
+    catch (error) { toast.error(await errorMessage(error)); }
     finally { setSaving(false); }
   };
   const reviseDocument = async () => {
@@ -194,10 +194,11 @@ export default function AdminCvTailor() {
       try {
         await persist(revisedContent.trim(), id);
       } catch (error) {
-        toast.error(`The revision is ready, but could not be saved: ${errorMessage(error)}`);
+        toast.error(`The revision is ready, but could not be saved: ${await errorMessage(error)}`);
       }
     } catch (error) {
-      setRevisionMessages((messages) => [...messages, { role: 'assistant', content: `I couldn't update the draft: ${errorMessage(error)}` }]);
+      const message = await errorMessage(error);
+      setRevisionMessages((messages) => [...messages, { role: 'assistant', content: `I couldn't update the draft: ${message}` }]);
     } finally { setRevising(false); }
   };
   const openDocument = (document: SavedDocument) => {
@@ -206,7 +207,7 @@ export default function AdminCvTailor() {
   };
   const removeDocument = async (id: string) => {
     try { await api.delete(`/chat/tailored-documents/${id}`); setDocuments((items) => items.filter((item) => item.id !== id)); toast.success('Document deleted'); }
-    catch (error) { toast.error(errorMessage(error)); }
+    catch (error) { toast.error(await errorMessage(error)); }
   };
 
   if (view === 'list') return (
